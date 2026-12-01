@@ -41,7 +41,15 @@ def send_alert(message):
         timeout=30
     )
 
-    response.raise_for_status()
+    print("Telegram HTTP status:", response.status_code)
+
+    result = response.json()
+    print("Telegram API success:", result.get("ok"))
+
+    if not result.get("ok"):
+        raise RuntimeError(f"Telegram error: {result}")
+
+    print("Telegram notification sent successfully!")
 
 
 def load_state():
@@ -173,8 +181,17 @@ def main():
                 text = page.locator("body").inner_text()
 
                 checked.add(url)
-
+                
+                print("\n--- PAGE DEBUG ---")
+                print("Page title:", page.title())
+                print("Final URL:", page.url)
+                print("Page text preview:")
+                print(text[:4000])
+                print("--- END DEBUG ---\n")
+                
                 booking = detect_booking(text)
+                
+                print("Detection result:", booking or "No eligible 2D availability detected")
 
                 if booking:
                     print("Available:", booking)
