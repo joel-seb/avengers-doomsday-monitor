@@ -180,6 +180,14 @@ def main():
 
                 text = page.locator("body").inner_text()
 
+                if (
+                    "Attention Required" in text
+                    or "Sorry, you have been blocked" in text
+                    or "Cloudflare Ray ID" in text
+                ):
+                    print("BLOCKED: BookMyShow rejected this request.")
+                    continue
+                
                 checked.add(url)
                 
                 print("\n--- PAGE DEBUG ---")
